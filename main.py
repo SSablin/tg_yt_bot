@@ -15,8 +15,6 @@ from handlers.search import router as search_router
 
 async def main():
     logging.basicConfig(level=logging.INFO)
-    # Ensure BOT_TOKEN is present (narrow type from Optional[str] to str for the Bot constructor)
-    assert BOT_TOKEN is not None, "BOT_TOKEN is not set"
     bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
     dp = Dispatcher()
     dp.include_router(start_router)
