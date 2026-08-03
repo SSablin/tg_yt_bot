@@ -45,5 +45,6 @@ async def cancel_handler(message: types.Message, state: FSMContext) -> None:
 @router.callback_query(lambda c: c.data == "search")
 async def search_callback(callback: CallbackQuery, state: FSMContext):
     await state.set_state(Search.waiting_for_query)
-    await callback.message.answer("Введите поисковый запрос:", reply_markup=ReplyKeyboardRemove())
+    if callback.message:
+        await callback.message.answer("Введите поисковый запрос:", reply_markup=ReplyKeyboardRemove())
     await callback.answer()

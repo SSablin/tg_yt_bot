@@ -6,7 +6,7 @@ router = Router()
 
 @router.message(Command("start"))
 async def cmd_start(message: types.Message, bot: Bot, dispatcher: Dispatcher):
-    pool = dispatcher["pool"]   # или dispatcher.get("pool")
+    pool = dispatcher["pool"]
     if pool is None:
         await message.answer("Error: no connection with DB")
         return
