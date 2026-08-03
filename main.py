@@ -2,7 +2,6 @@ import asyncio
 import logging
 
 import asyncpg
-
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
@@ -10,12 +9,13 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from config import BOT_TOKEN, DB_CONFIG
 from database import init_db
-from handlers.start import router as start_router
 from handlers.search import router as search_router
+from handlers.start import router as start_router
 
 
 async def main():
     logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger(__name__)
 
     if not BOT_TOKEN:
         raise ValueError("BOT_TOKEN is not set")
@@ -37,13 +37,13 @@ async def main():
 
     await init_db(pool)
 
-    logging.info("Pool connections with DB was successfully created")
+    logger.info("Pool connections with DB was successfully created")
 
     dp["pool"] = pool
 
     async def on_shutdown():
         await pool.close()
-        logging.info("Pool connections was closed")
+        logger.info("Pool connections was closed")
 
     dp.shutdown.register(on_shutdown)
 

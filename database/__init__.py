@@ -1,9 +1,9 @@
 import asyncpg
 
+
 async def init_db(pool: asyncpg.Pool) -> None:
-    async with pool.acquire() as conn:
-        async with conn.transaction():
-            await conn.execute("""
+    async with pool.acquire() as conn, conn.transaction():
+        await conn.execute("""
                 CREATE TABLE IF NOT EXISTS sessions (
                     chat_id BIGINT,
                     message_id BIGINT,
@@ -13,7 +13,7 @@ async def init_db(pool: asyncpg.Pool) -> None:
                     PRIMARY KEY (chat_id, message_id)
                 )
             """)
-            await conn.execute("""
+        await conn.execute("""
                 CREATE TABLE IF NOT EXISTS pages (
                     chat_id BIGINT,
                     message_id BIGINT,
