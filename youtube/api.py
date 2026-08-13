@@ -1,15 +1,16 @@
 import logging
 
-logger = logging.getLogger(__name__)
-
 import aiohttp
 
 from config import YOUTUBE_API_KEY
 
+logger = logging.getLogger(__name__)
 YOUTUBE_SEARCH_URL = "https://www.googleapis.com/youtube/v3/search"
 
 
-async def search_videos(query: str, page_token: str):
+async def search_videos(
+    query: str, page_token: str | None = None
+) -> tuple[list[dict], str | None, str | None]:
     params = {
         "part": "snippet",
         "q": query,
@@ -17,10 +18,13 @@ async def search_videos(query: str, page_token: str):
         "maxResults": 6,
         "key": YOUTUBE_API_KEY,
     }
+    if page_token:
+        params["pageToken"] = page_token
 
     async with aiohttp.ClientSession() as session:
         try:
             async with session.get(YOUTUBE_SEARCH_URL, params=params) as response:
+                response.raise_for_status()
                 data = await response.json()
 
                 videos = []
@@ -34,12 +38,14 @@ async def search_videos(query: str, page_token: str):
                 prev_page_token = data.get("prevPageToken")
 
                 logger.info(f"Found: {len(videos)} videos for query {query}")
-                print(videos, next_page_token, prev_page_token)
                 return videos, next_page_token, prev_page_token
 
-        except aiohttp.ClientError as e:
-            logger.error(f"Error with api response to YouTube API: {e}")
+        except aiohttp.ClientResponseError as e:
+            logger.error(f"YouTube API error (status {e.status}): {e.message}")
             return [], None, None
-        except (aiohttp.ClientResponseError, aiohttp.ContentTypeError, ValueError) as e:
-            logger.error(f"Error parsing YouTube API response: {e}")
+        except aiohttp.ClientError as e:
+            logger.error(f"Network/connection error: {e}")
+            return [], None, None
+        except Exception as e:
+            logger.error(f"Unexpected error: {e}")
             return [], None, None

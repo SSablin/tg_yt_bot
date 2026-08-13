@@ -40,19 +40,3 @@ async def upsert_page(
             next_token,
             prev_token,
         )
-
-
-async def get_session(pool, chat_id, message_id) -> dict | None:
-    pass
-
-
-async def get_page(pool, chat_id, message_id, page_number) -> dict | None:
-    pass
-
-
-async def update_current_page(pool, chat_id, message_id, new_page):
-    pass
-
-
-async def delete_session(pool, chat_id, message_id):
-    pass

@@ -11,6 +11,7 @@ from config import BOT_TOKEN, DB_CONFIG
 from database import init_db
 from handlers.search import router as search_router
 from handlers.start import router as start_router
+from keyboards.inline import router as inline_router
 
 
 async def main():
@@ -24,6 +25,7 @@ async def main():
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(start_router)
     dp.include_router(search_router)
+    dp.include_router(inline_router)
 
     pool = await asyncpg.create_pool(
         user=DB_CONFIG["user"],

@@ -1,11 +1,12 @@
-from aiogram import Bot, Dispatcher, Router, types
+from aiogram import Dispatcher, Router, types
 from aiogram.filters import Command
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 router = Router()
 
+
 @router.message(Command("start"))
-async def cmd_start(message: types.Message, bot: Bot, dispatcher: Dispatcher):
+async def cmd_start(message: types.Message, dispatcher: Dispatcher):
     pool = dispatcher["pool"]
     if pool is None:
         await message.answer("Error: no connection with DB")
