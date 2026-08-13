@@ -4,10 +4,11 @@ import logging
 import asyncpg
 from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
 
-from config import BOT_TOKEN, DB_CONFIG
+from config import BOT_TOKEN, DB_CONFIG, PROXY
 from database import init_db
 from handlers.search import router as search_router
 from handlers.start import router as start_router
@@ -21,7 +22,13 @@ async def main():
     if not BOT_TOKEN:
         raise ValueError("BOT_TOKEN is not set")
 
-    bot = Bot(token=BOT_TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
+    session = AiohttpSession(proxy=PROXY)
+
+    bot = Bot(
+        token=BOT_TOKEN,
+        session=session,
+        default=DefaultBotProperties(parse_mode=ParseMode.HTML),
+    )
     dp = Dispatcher(storage=MemoryStorage())
     dp.include_router(start_router)
     dp.include_router(search_router)
